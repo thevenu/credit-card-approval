@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ledger &mdash; Credit Card Approval Prediction</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="brand">Ledger<span>.</span></div>
+    <div class="tagline">Automated Credit Card Approval &middot; ML Underwriting Desk</div>
+  </header>
+
+  <section class="hero">
+    <h1>Instant, data-driven approval decisions for credit card applicants.</h1>
+    <p>
+      Enter an applicant's financial and demographic profile below. The trained
+      classification model evaluates it the way a bank's underwriting team would &mdash;
+      weighing income, employment history, existing debt, and credit inquiries &mdash;
+      and returns an approval or rejection decision in real time.
+    </p>
+
+    <div class="stat-row">
+      <div class="stat">
+        <div class="label">Best Model</div>
+        <div class="value highlight-best">{{ best_model }}</div>
+      </div>
+      {% for name, acc in accuracies.items() %}
+      <div class="stat">
+        <div class="label">{{ name }}</div>
+        <div class="value">{{ "%.1f"|format(acc*100) }}%</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if error %}
+  <div class="error-banner">{{ error }}</div>
+  {% endif %}
+
+  <section class="form-section">
+    <h2>Applicant Financial Profile</h2>
+    <div class="section-note">All fields required &mdash; used exactly as the model was trained</div>
+
+    <form class="ledger-form" action="{{ url_for('predict') }}" method="POST">
+
+      <div class="field-group">
+        <span class="group-label">01 &middot; Personal Details</span>
+        <div class="grid">
+          <label class="field">
+            <span class="field-name">Gender</span>
+            <select name="gender" required>
+              {% for opt in options['Gender'] %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-name">Age (years)</span>
+            <input type="number" name="age_years" min="18" max="100" value="34" required>
+          </label>
+          <label class="field">
+            <span class="field-name">Family Status</span>
+            <select name="family_status" required>
+              {% for opt in options['Family_Status'] %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-name">Number of Children</span>
+            <input type="number" name="children_count" min="0" max="10" value="0" required>
+          </label>
+          <label class="field">
+            <span class="field-name">Total Family Members</span>
+            <input type="number" name="family_members" min="1" max="15" value="2" required>
+          </label>
+          <label class="field">
+            <span class="field-name">Education Level</span>
+            <select name="education_type" required>
+              {% for opt in options['Education_Type'] %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="group-label">02 &middot; Income &amp; Employment</span>
+        <div class="grid">
+          <label class="field">
+            <span class="field-name">Income Type</span>
+            <select name="income_type" required>
+              {% for opt in options['Income_Type'] %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-name">Occupation</span>
+            <select name="occupation_type" required>
+              {% for opt in options['Occupation_Type'] %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-name">Annual Income</span>
+            <input type="number" name="annual_income" min="0" step="1000" value="300000" required>
+          </label>
+          <label class="field">
+            <span class="field-name">Employment Duration (years)</span>
+            <input type="number" name="employment_years" min="0" max="50" step="0.1" value="5" required>
+          </label>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="group-label">03 &middot; Assets &amp; Housing</span>
+        <div class="grid">
+          <label class="field">
+            <span class="field-name">Owns a Car</span>
+            <select name="own_car" required>
+              {% for opt in options['Own_Car'] %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-name">Owns Real Estate</span>
+            <select name="own_realty" required>
+              {% for opt in options['Own_Realty'] %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-name">Housing Type</span>
+            <select name="housing_type" required>
+              {% for opt in options['Housing_Type'] %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="group-label">04 &middot; Credit History</span>
+        <div class="grid">
+          <label class="field">
+            <span class="field-name">Existing Loan Balance</span>
+            <input type="number" name="existing_loan_balance" min="0" step="1000" value="50000" required>
+          </label>
+          <label class="field">
+            <span class="field-name">Credit Inquiries (last 12mo)</span>
+            <input type="number" name="credit_inquiries" min="0" max="30" value="1" required>
+          </label>
+          <label class="field">
+            <span class="field-name">Has Work Phone on File</span>
+            <select name="flag_work_phone" required>
+              <option value="1">Yes</option>
+              <option value="0">No</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-name">Has Email on File</span>
+            <select name="flag_email" required>
+              <option value="1">Yes</option>
+              <option value="0">No</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <button type="submit" class="submit-btn">Run Approval Check &rarr;</button>
+      </div>
+    </form>
+  </section>
+
+  <footer class="foot-note">
+    Model: {{ best_model }} &middot; Trained on synthetic applicant records &middot; Not a real lending decision
+  </footer>
+
+</div>
+</body>
+</html>

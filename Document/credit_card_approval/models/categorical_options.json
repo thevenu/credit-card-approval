@@ -1,0 +1,53 @@
+{
+  "Gender": [
+    "F",
+    "M"
+  ],
+  "Own_Car": [
+    "N",
+    "Y"
+  ],
+  "Own_Realty": [
+    "N",
+    "Y"
+  ],
+  "Income_Type": [
+    "Commercial associate",
+    "Pensioner",
+    "State servant",
+    "Student",
+    "Working"
+  ],
+  "Education_Type": [
+    "Academic degree",
+    "Higher education",
+    "Incomplete higher",
+    "Lower secondary",
+    "Secondary"
+  ],
+  "Family_Status": [
+    "Civil marriage",
+    "Married",
+    "Separated",
+    "Single",
+    "Widow"
+  ],
+  "Housing_Type": [
+    "House / apartment",
+    "Municipal apartment",
+    "Office apartment",
+    "Rented apartment",
+    "With parents"
+  ],
+  "Occupation_Type": [
+    "Accountants",
+    "Core staff",
+    "Drivers",
+    "High skill tech staff",
+    "Laborers",
+    "Managers",
+    "Medicine staff",
+    "Other",
+    "Sales staff"
+  ]
+}

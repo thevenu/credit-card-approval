@@ -1,0 +1,10 @@
+{
+  "best_model": "Random Forest",
+  "accuracies": {
+    "Logistic Regression": 0.6237623762376238,
+    "Decision Tree": 0.7004950495049505,
+    "Random Forest": 0.724009900990099,
+    "XGBoost": 0.6961633663366337
+  },
+  "xgboost_native_used": true
+}

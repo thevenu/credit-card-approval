@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decision &mdash; Ledger</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="brand">Ledger<span>.</span></div>
+    <div class="tagline">Automated Credit Card Approval &middot; ML Underwriting Desk</div>
+  </header>
+
+  <section class="result-hero">
+    <div class="decision-stamp {{ 'approved' if result.is_approved else 'rejected' }}">
+      {{ result.decision }}
+    </div>
+    <div class="confidence-line">Model confidence: {{ result.confidence }} &middot; decided by {{ best_model }}</div>
+
+    {% if result.confidence != 'N/A' %}
+    <div class="gauge-wrap">
+      {% set pct = result.confidence.replace('%','')|float %}
+      {% set angle = (pct / 100 * 180) %}
+      {% set color = '#0F6E5F' if result.is_approved else '#A63A34' %}
+      <svg width="260" height="150" viewBox="0 0 260 150">
+        <path d="M 20 140 A 110 110 0 0 1 240 140" fill="none" stroke="#D8D2C4" stroke-width="16" stroke-linecap="round"/>
+        <path d="M 20 140 A 110 110 0 0 1 240 140" fill="none" stroke="{{ color }}" stroke-width="16"
+              stroke-linecap="round"
+              stroke-dasharray="345.6"
+              stroke-dashoffset="{{ 345.6 - (345.6 * pct / 100) }}"/>
+        <text x="130" y="120" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="30" font-weight="600" fill="{{ color }}">{{ result.confidence }}</text>
+        <text x="130" y="140" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#3C5266" letter-spacing="1">CONFIDENCE</text>
+      </svg>
+    </div>
+    {% endif %}
+  </section>
+
+  <section>
+    <div class="summary-table">
+      <div class="row"><span class="k">Gender</span><span class="v">{{ result.applicant.Gender }}</span></div>
+      <div class="row"><span class="k">Age</span><span class="v">{{ result.applicant.Age_Years }} yrs</span></div>
+      <div class="row"><span class="k">Income Type</span><span class="v">{{ result.applicant.Income_Type }}</span></div>
+      <div class="row"><span class="k">Annual Income</span><span class="v">{{ "{:,.0f}".format(result.applicant.Annual_Income) }}</span></div>
+      <div class="row"><span class="k">Employment Duration</span><span class="v">{{ result.applicant.Employment_Years }} yrs</span></div>
+      <div class="row"><span class="k">Education</span><span class="v">{{ result.applicant.Education_Type }}</span></div>
+      <div class="row"><span class="k">Existing Loan Balance</span><span class="v">{{ "{:,.0f}".format(result.applicant.Existing_Loan_Balance) }}</span></div>
+      <div class="row"><span class="k">Credit Inquiries</span><span class="v">{{ result.applicant.Credit_Inquiries }}</span></div>
+      <div class="row"><span class="k">Owns Car / Realty</span><span class="v">{{ result.applicant.Own_Car }} / {{ result.applicant.Own_Realty }}</span></div>
+      <div class="row"><span class="k">Housing</span><span class="v">{{ result.applicant.Housing_Type }}</span></div>
+    </div>
+
+    <a href="{{ url_for('home') }}" class="back-link">&larr; Run another applicant</a>
+  </section>
+
+  <footer class="foot-note">
+    Model: {{ best_model }} &middot; Trained on synthetic applicant records &middot; Not a real lending decision
+  </footer>
+
+</div>
+</body>
+</html>
